@@ -5,6 +5,7 @@ Technologies & Tools
 - Linux KornShell (ksh): for scripting and orchestration of automated jobs
 - Mainframe SCHDLIB & ESP: for scheduling and coordinating cross-platform data workflows
 - SQL parameter files & ESP events: for dynamic job control and modular execution
+- Backup & Recovery Systems – for stakeholder access and disaster resilience
 
 Key Projects & Contributions
 1. Dynamic Weekly/Monthly Data Ingestion Logic
@@ -30,11 +31,19 @@ I developed a validation job that checked the integrity of pharmaceutical data p
 Here, I learned how data quality directly impacts business decisions, especially in regulated industries like healthcare. It wasn’t just about catching errors—it was about protecting the integrity of insights used by clinicians, researchers, and regulators.
 
 4. Patient Eligibility Exception Handling
-To support weekly runs, I implemented a correction mechanism via the store_eligibility_exception SQL table:
+To support weekly runs, I implemented a correction mechanism via the store eligibility exception SQL table:
 - Manual overrides were applied to patient records to fix known inaccuracies.
 - These corrections were incorporated into the weekly ingestion logic.
 - The system ensured that overrides were traceable, auditable, and did not conflict with future updates.
 This taught me the importance of human-in-the-loop systems—where automation must accommodate manual interventions without compromising consistency or traceability.
+
+5. Disaster Recovery & Stakeholder Access via Backup Systems
+Recognizing the need for business continuity and transparency, I designed a robust backup system that:
+- Created and maintained historical snapshots of key Oracle tables on a weekly and monthly cadence.
+- Ensured backups were accessible to data science architects, business analysts, and compliance stakeholders for ad hoc analysis, audits, and recovery.
+- Enabled rapid rollback and root-cause analysis in the event of system failures, ingestion errors, or data loss.
+This initiative taught me to think beyond automation and into resilience engineering—ensuring that systems not only run efficiently but can also recover gracefully when things go wrong.
+
 
 Strategic Lessons Learned
 Beyond the technical execution, this role deepened my understanding of how to approach problems from a business-first perspective:
