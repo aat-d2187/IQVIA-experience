@@ -1,0 +1,50 @@
+IQVIA Contributions: Engineering Automation with Business Insight
+During my time at IQVIA, I worked at the intersection of data engineering, pharmaceutical compliance, and business logic automation. My role involved designing and deploying scalable data workflows using Oracle SQL, Linux KornShell scripting, and mainframe scheduling tools (SCHDLIB and ESP). But more than just writing code, this experience taught me how to interpret complex business scenarios and translate them into precise, actionable systems that drive operational efficiency and data integrity.
+Technologies & Tools
+- Oracle SQL / PL/SQL: for data manipulation, package creation, and exception handling
+- Linux KornShell (ksh): for scripting and orchestration of automated jobs
+- Mainframe SCHDLIB & ESP: for scheduling and coordinating cross-platform data workflows
+- SQL parameter files & ESP events: for dynamic job control and modular execution
+
+Key Projects & Contributions
+1. Dynamic Weekly/Monthly Data Ingestion Logic
+I designed Oracle SQL packages that automated the ingestion of backup tables based on temporal business rules. The logic was nuanced:
+- Weekly Runs: Every Friday, the system would ingest the latest available data.
+- Monthly Runs: Triggered only when the previous month’s data was fully complete. For example:
+- On Friday, October 3, 2025, only the weekly job would run, ingesting data up to Friday, September 26, 2025.
+- On Friday, October 10, 2025, both weekly and monthly jobs would run, since all September data would be finalized.
+This taught me to think beyond technical scheduling and deeply consider data completeness, reporting cycles, and regulatory timing—critical factors in pharmaceutical data workflows.
+
+2. End-to-End Job Orchestration Across Platforms
+I built and maintained SQL, parameter, and KornShell files in Linux to support automated data workflows. These were tightly integrated with ESP events and mainframe jobs to ensure seamless execution across environments.
+- Created modular scripts that could be reused across weekly and monthly cycles.
+- Designed ESP job chains that respected dependencies and failure handling.
+- Enabled cross-platform coordination between Oracle databases and mainframe systems.
+This experience sharpened my ability to architect resilient systems that could handle real-world constraints like data latency, job failures, and business cutoffs.
+
+3. Pharmaceutical Data Validation Pipeline
+I developed a validation job that checked the integrity of pharmaceutical data post-ingestion. This job:
+- Flagged anomalies such as missing fields, duplicate entries, and out-of-range values.
+- Logged validation results for audit and compliance teams.
+- Ensured that only clean, verified data flowed into downstream analytics and reporting systems.
+Here, I learned how data quality directly impacts business decisions, especially in regulated industries like healthcare. It wasn’t just about catching errors—it was about protecting the integrity of insights used by clinicians, researchers, and regulators.
+
+4. Patient Eligibility Exception Handling
+To support weekly runs, I implemented a correction mechanism via the store_eligibility_exception SQL table:
+- Manual overrides were applied to patient records to fix known inaccuracies.
+- These corrections were incorporated into the weekly ingestion logic.
+- The system ensured that overrides were traceable, auditable, and did not conflict with future updates.
+This taught me the importance of human-in-the-loop systems—where automation must accommodate manual interventions without compromising consistency or traceability.
+
+Strategic Lessons Learned
+Beyond the technical execution, this role deepened my understanding of how to approach problems from a business-first perspective:
+- I learned to ask: “What does the business need to see in this report?” before designing the SQL logic.
+- I began to model workflows not just around data availability, but around business readiness—e.g., waiting for full month closure before triggering monthly loads.
+- I collaborated with stakeholders to understand why certain overrides were necessary, which helped me design more flexible exception handling systems.
+- I started documenting not just how the system worked, but why each decision was made—bridging the gap between engineering and business strategy.
+
+Impact & Takeaways
+- Reduced manual intervention in data ingestion by over 80% through automation.
+- Improved data validation coverage, leading to fewer downstream reporting errors.
+- Enabled business teams to trust the timing and accuracy of weekly/monthly reports.
+- Strengthened my ability to translate business logic into technical architecture, a skill I now apply across all my AI and data projects.
