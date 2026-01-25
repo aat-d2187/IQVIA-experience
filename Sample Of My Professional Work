@@ -1,0 +1,91 @@
+PROCEDURE PR_REFRESH_WKLY_BKUP (P_TABLE_NM VARCHAR2, RETENT_PER NUMBER)
+    IS
+        TO_DT_NBR       NUMBER; -- Target (latest) Friday date in YYYYMMDD format
+        PARCH_PART_NM   VARCHAR2 (300); -- Partition name for the backup table
+        FR_DT_NBR       NUMBER; -- From (earliest) Friday date in YYYYMMDD format
+        V_EXISTS        NUMBER;        -- Flag to check if backup table exists
+    BEGIN
+        -- Log start of the backup process
+        DBMS_OUTPUT.PUT_LINE (
+               'Starting copy for '
+            || UPPER (P_TABLE_NM)
+            || '_BKUP '
+            || SYSTIMESTAMP);
+
+        -- Check if the backup table exists in the current schema
+        SELECT COUNT (1)
+          INTO V_EXISTS
+          FROM USER_TABLES
+         WHERE TABLE_NAME = UPPER (P_TABLE_NM) || '_BKUP';
+
+        -- Get the earliest Friday date from 13 weeks ago (used as lower bound)
+        SELECT TO_NUMBER (
+                   TO_CHAR (MIN (TO_DATE (WEEK_ID, 'YYYYMMDD')), 'YYYYMMDD'))
+          INTO FR_DT_NBR
+          FROM V_CALENDAR
+         WHERE     UPPER (TRIM (TO_CHAR (CALENDAR_DT, 'DAY'))) = 'FRIDAY'
+               AND CALENDAR_DT BETWEEN SYSDATE - 84 - 13 AND SYSDATE - 84 - 2;
+
+        -- Get the most recent Friday date (used as upper bound)
+        SELECT TO_NUMBER (
+                   TO_CHAR (MIN (TO_DATE (WEEK_ID, 'YYYYMMDD')), 'YYYYMMDD'))
+          INTO TO_DT_NBR
+          FROM V_CALENDAR
+         WHERE     UPPER (TRIM (TO_CHAR (CALENDAR_DT, 'DAY'))) = 'FRIDAY'
+               AND CALENDAR_DT BETWEEN SYSDATE - 13 AND SYSDATE - 2;
+
+        -- Construct partition name using the latest Friday date
+        ARCH_DT_NBR := TO_DT_NBR;
+        PARCH_PART_NM := 'w' || TO_CHAR (ARCH_DT_NBR);
+
+        -- If backup table doesn't exist, create it with the required partition
+        IF V_EXISTS = 0
+        THEN
+            PR_CREATE_TEMP_TABLE (P_TABLE_NM, PARCH_PART_NM);
+        END IF;
+
+        -- Truncate or create the partition for the current week
+        PR_TRUNC_OR_CREATE_PARTITION (P_TABLE_NM, PARCH_PART_NM);
+
+        -- Insert data into the backup partition from the source view
+        EXECUTE IMMEDIATE   'INSERT /*+ APPEND NOLOGGING */ INTO '
+                         || UPPER (P_TABLE_NM)
+                         || '_BKUP PARTITION ('
+                         || PARCH_PART_NM
+                         || ') '
+                         || 'SELECT '
+                         || TO_DT_NBR
+                         || ', a.* FROM NNBDBA.V_'
+                         || UPPER (P_TABLE_NM)
+                         || ' a '
+                         || 'WHERE week_id >= '
+                         || FR_DT_NBR
+                         || ' AND week_id <= '
+                         || TO_DT_NBR;
+
+        COMMIT;
+
+        -- Gather statistics on the newly inserted partition
+        PR_GATHER_TABLE_STATS (P_TABLE_NM, PARCH_PART_NM);
+
+        -- Drop old partitions based on retention policy
+        NNB_REFRESH_DROP_PRTN (P_TABLE_NM, RETENT_PER);
+
+        -- Log completion of the backup process
+        DBMS_OUTPUT.PUT_LINE (
+               'Completed copy for '
+            || UPPER (P_TABLE_NM)
+            || '_BKUP'
+            || SYSTIMESTAMP);
+    EXCEPTION
+        WHEN OTHERS
+        THEN
+            -- Handle unexpected errors and raise a custom application error
+            RAISE_APPLICATION_ERROR (
+                -20101,
+                   'Error in PR_REFRESH_WKLY_BKUP : for table copy '
+                || UPPER (P_TABLE_NM)
+                || '_BKUP '
+                || SQLCODE
+                || DBMS_UTILITY.FORMAT_ERROR_STACK);
+    END PR_REFRESH_WKLY_BKUP;
